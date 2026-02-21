@@ -19,3 +19,11 @@ export const getBooks = asyncHandler(async (req, res) => {
   const result = await BookService.getBooks(query);
   return sendRes(res, 200, result);
 });
+
+export const getBookById = asyncHandler(async (req, res) => {
+  const { id } = req.validated!.params as { id: string };
+
+  const result = await BookService.getBookById(id);
+
+  return sendRes(res, 200, result);
+});

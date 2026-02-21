@@ -20,7 +20,23 @@ export class BookPgRepository {
     return tx.book.create({ data });
   }
 
-  static async findBooks(where: any, orderBy: any, skip: number, take: number) {
+  /**
+   *  NOTE:
+   * 1. Pagination: Offset-based pagination (skip/take) is suitable for this task's scale.
+   * At 1M+ rows, we would switch to Keyset (Cursor) pagination to avoid the
+   * O(N) performance hit of scanning discarded rows.
+   * 2. Counting: SELECT COUNT(*) is expensive at scale. For a production system
+   * with 50k+ QPS, we would use a 'Counter Table' strategy (updated via DB triggers)
+   * or estimate counts from pg_class statistics.
+   * 3. Search: search is not index-efficient. At scale, we would implement
+   * Postgres Full-Text Search (GIN Index) or offload to Elasticsearch.
+   */
+  static async findBooks(
+    where: Prisma.BookWhereInput,
+    orderBy: Prisma.BookOrderByWithRelationInput,
+    skip: number,
+    take: number,
+  ) {
     const [data, total] = await Promise.all([
       prisma.book.findMany({
         where,
@@ -36,5 +52,15 @@ export class BookPgRepository {
     ]);
 
     return { data, total };
+  }
+
+  static async findById(id: string) {
+    return prisma.book.findUnique({
+      where: { id },
+      include: {
+        author: true,
+        category: true,
+      },
+    });
   }
 }

@@ -1,5 +1,6 @@
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
+import { ApiError } from "../../error/apiError.js";
 import { BookPgRepository } from "./book.pg.repository.js";
 import { BookRepository } from "./book.repository.js";
 import type { GetBooksQuery } from "./book.validation.js";
@@ -66,7 +67,7 @@ export class BookService {
 
   static async migrateToPostgres() {
     /**
-     *  NOTE: At 100M+ scale, we would avoid loading all data into memory (OOM Risk).
+     *  NOTE: At 1M+ scale, we would avoid loading all data into memory (OOM Risk).
      * Instead, we would use MongoDB cursors to stream data in batches (e.g., 1000 records)
      * and use a dedicated Mapping Table in Postgres rather than an in-memory Map.
      */
@@ -107,7 +108,7 @@ export class BookService {
       while (pendingCategories.length > 0) {
         /**
          * NOTE: This iterative approach correctly handles the N-level
-         * category hierarchy[cite: 14]. For hyper-scale trees (millions of categories),
+         * category hierarchy. For hyper-scale trees (millions of categories),
          * we would pre-sort the tree using a 'Depth' property or a
          * Breadth-First Search (BFS) in the MongoDB query itself to avoid
          * the O(N^2) worst-case performance of this while loop.
@@ -253,5 +254,15 @@ export class BookService {
       },
       data,
     };
+  }
+
+  static async getBookById(id: string) {
+    const book = await BookPgRepository.findById(id);
+
+    if (!book) {
+      throw new ApiError(404, "Book not found");
+    }
+
+    return book;
   }
 }
