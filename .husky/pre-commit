@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+
+echo "Running pre-commit checks..."
+
+pnpm typecheck || exit 1
+pnpm lint-staged || exit 1
+
+echo "All checks passed!"
