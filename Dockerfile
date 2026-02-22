@@ -42,5 +42,5 @@ USER appuser
 
 EXPOSE 3000
 
-# Start the app (use your actual entry point)
+# Start the app 
 CMD ["node", "dist/src/server.js"]

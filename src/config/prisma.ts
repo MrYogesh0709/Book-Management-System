@@ -12,7 +12,7 @@ const prisma = new PrismaClient({ adapter });
 async function connectToPostgres() {
   try {
     await prisma.$connect();
-    logger.info("PostgreSQL connected");
+    console.log("PostgreSQL connected");
   } catch (error) {
     logger.error("PostgreSQL connection failed", error);
     process.exit(1);
