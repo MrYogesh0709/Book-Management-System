@@ -1,6 +1,7 @@
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
 import { ApiError } from "../../error/apiError.js";
+import { bookLogger } from "./book.logger.js";
 import { BookPgRepository } from "./book.pg.repository.js";
 import { BookRepository } from "./book.repository.js";
 import type { GetBooksQuery } from "./book.validation.js";
@@ -263,6 +264,7 @@ export class BookService {
       throw new ApiError(404, "Book not found");
     }
 
+    bookLogger.info("Book Returned", { book: book.id });
     return book;
   }
 }

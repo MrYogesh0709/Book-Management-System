@@ -89,6 +89,12 @@ const logger = winston.createLogger({
     get reqId() {
       return requestContext.getStore()?.reqId;
     },
+    get method() {
+      return requestContext.getStore()?.method;
+    },
+    get path() {
+      return requestContext.getStore()?.path;
+    },
   },
   transports,
   exceptionHandlers: [

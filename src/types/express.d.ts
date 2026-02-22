@@ -1,4 +1,5 @@
 import "express";
+import type { Logger } from "winston";
 
 declare global {
   namespace Express {
@@ -9,5 +10,11 @@ declare global {
         params?: unknown;
       };
     }
+    interface Request {
+      id: string;
+      log: Logger;
+    }
   }
 }
+
+export {};
